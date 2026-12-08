@@ -155,7 +155,8 @@ def run_webcam(args):
 
     print("[YOLOv5 로드 중] ultralytics YOLOv5s pretrained 모델(yolov5su.pt)을 불러옵니다...")
     from ultralytics import YOLO
-    model = YOLO("yolov5su.pt")
+    weights_path = pathlib.Path(__file__).resolve().parent / "yolov5su.pt"
+    model = YOLO(str(weights_path))
 
     cap = cv2.VideoCapture(int(args.source) if str(args.source).isdigit() else args.source)
     if not cap.isOpened():
