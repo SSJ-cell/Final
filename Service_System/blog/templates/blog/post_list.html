@@ -1,0 +1,38 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+    {% if stats %}
+    <div class="panel panel-primary" style="margin-bottom: 24px;">
+        <div class="panel-heading">
+            <h3 class="panel-title">공부 중 스마트폰 만짐 기록 vs 실제 만진 횟수 비교 리포트</h3>
+        </div>
+        <div class="panel-body">
+            <p>
+                <strong>시스템 기록 횟수(유효):</strong> {{ stats.valid_touch_count }}회
+                (전체 업로드: {{ stats.total_recorded }}건 / 오탐 제외: {{ stats.false_alarm_count }}건)
+                &nbsp;|&nbsp;
+                <strong>내가 직접 센 실제 횟수:</strong> {{ stats.actual_user_count }}회
+                &nbsp;|&nbsp;
+                <strong>일치율(정확도):</strong> {{ stats.accuracy_pct }}% (오차 {{ stats.error_count }}회)
+            </p>
+            <form method="get" action="/" class="form-inline">
+                <label for="actual">실제 만진 횟수 직접 입력 비교: </label>
+                <input type="number" id="actual" name="actual" value="{{ stats.actual_user_count }}" class="form-control" style="width: 90px; margin: 0 8px;">
+                <button type="submit" class="btn btn-sm btn-primary">비교 갱신</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    {% for post in posts %}
+    <div class="post">
+        <div class="date">
+            {{ post.published_date }}
+        </div>
+        <h1><a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a></h1>
+        <p>{{ post.text|linebreaksbr }}</p>
+        <!-- blog image -->
+        <img src="{{ post.image.url }}" class="rounded intruder-image-list blog-image-list" alt="{{post.title}}">
+    </div>
+    {% endfor %}
+{% endblock %}
