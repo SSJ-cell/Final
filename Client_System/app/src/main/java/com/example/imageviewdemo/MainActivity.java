@@ -50,7 +50,7 @@ public class MainActivity extends AppCompatActivity {
     RecyclerView recyclerView;
 
     // 에뮬레이터 기본 호스트 주소 (화면 상단 입력창에서 PythonAnywhere URL 등으로 즉시 변경 가능)
-    String site_url = "http://10.0.2.2:8001";
+    String site_url = "http://10.0.2.2:8000";
     // 보안 규칙 준수: 빌드 설정(BuildConfig) 또는 로그인 입력에서 주입받도록 구성
     String token = BuildConfig.API_TOKEN;
 

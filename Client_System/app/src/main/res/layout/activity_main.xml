@@ -50,7 +50,7 @@
             android:layout_height="38dp"
             android:layout_weight="1"
             android:inputType="textUri"
-            android:text="http://10.0.2.2:8001"
+            android:text="http://10.0.2.2:8000"
             android:textSize="12sp"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
