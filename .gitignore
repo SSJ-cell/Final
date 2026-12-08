@@ -1,0 +1,42 @@
+# Python / Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+myvenv/
+env/
+
+# Secrets & Environment Variables (제출 규칙: 비밀번호/토큰/키 파일 커밋 금지)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# Django local DB & uploaded test media
+Service_System/db.sqlite3
+Service_System/db.sqlite3-journal
+Service_System/media/images/2026/
+Service_System/staticfiles/
+
+# Edge local runs & weights
+Edge_System/runs/
+runs/
+*.pt
+*.onnx
+
+# Android / Gradle local & build artifacts
+Client_System/.gradle/
+Client_System/build/
+Client_System/app/build/
+Client_System/local.properties
+Client_System/.idea/
+*.apk
+*.aab
+*.iml
+
+# OS / Editor
+.DS_Store
+.vscode/
