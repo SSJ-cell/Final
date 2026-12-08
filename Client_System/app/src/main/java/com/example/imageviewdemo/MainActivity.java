@@ -128,8 +128,18 @@ public class MainActivity extends AppCompatActivity {
 
     public void onClickCompareCount(View v) {
         site_url = getCurrentServerUrl();
-        updateComparisonSummary();
         String actualStr = editActualCount.getText().toString().trim();
+        try {
+            int val = Integer.parseInt(actualStr);
+            if (val < 0) {
+                Toast.makeText(getApplicationContext(), "0 이상의 숫자를 입력해 주세요.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        } catch (NumberFormatException e) {
+            Toast.makeText(getApplicationContext(), "실제 만진 횟수를 올바른 숫자로 입력해 주세요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        updateComparisonSummary();
         new UpdatePostMetaTask().execute(null, null, null, actualStr);
         Toast.makeText(getApplicationContext(), "실제 만진 횟수와 비교를 완료했습니다.", Toast.LENGTH_SHORT).show();
     }
@@ -183,19 +193,25 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private class CloadImage extends AsyncTask<String, Integer, List<StudyItem>> {
+        private String errorMessage = null;
+
         @Override
         protected List<StudyItem> doInBackground(String... urls) {
             List<StudyItem> loadedList = new ArrayList<>();
             try {
                 String apiUrl = urls[0];
+                if (!apiUrl.startsWith("http://") && !apiUrl.startsWith("https://")) {
+                    errorMessage = "올바른 서버 주소(http:// 또는 https://)를 입력하세요.";
+                    return loadedList;
+                }
                 URL urlAPI = new URL(apiUrl);
                 HttpURLConnection conn = (HttpURLConnection) urlAPI.openConnection();
                 if (token != null && !token.isEmpty()) {
                     conn.setRequestProperty("Authorization", "Token " + token);
                 }
                 conn.setRequestMethod("GET");
-                conn.setConnectTimeout(3000);
-                conn.setReadTimeout(3000);
+                conn.setConnectTimeout(4000);
+                conn.setReadTimeout(4000);
 
                 int responseCode = conn.getResponseCode();
                 if (responseCode == HttpURLConnection.HTTP_OK) {
@@ -230,14 +246,19 @@ public class MainActivity extends AppCompatActivity {
                         if (!imageUrl.isEmpty()) {
                             URL myImageUrl = new URL(imageUrl);
                             HttpURLConnection imgConn = (HttpURLConnection) myImageUrl.openConnection();
+                            imgConn.setConnectTimeout(4000);
+                            imgConn.setReadTimeout(4000);
                             InputStream imgStream = imgConn.getInputStream();
                             imageBitmap = BitmapFactory.decodeStream(imgStream);
                             imgStream.close();
                         }
                         loadedList.add(new StudyItem(id, title, text, createdDate, imageBitmap));
                     }
+                } else {
+                    errorMessage = "서버 응답 오류 (HTTP " + responseCode + ")";
                 }
             } catch (IOException | JSONException e) {
+                errorMessage = "서버 통신 실패: " + e.getMessage();
                 e.printStackTrace();
             }
             return loadedList;
@@ -245,6 +266,11 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         protected void onPostExecute(List<StudyItem> items) {
+            if (errorMessage != null) {
+                textView.setText(errorMessage);
+                Toast.makeText(getApplicationContext(), errorMessage, Toast.LENGTH_LONG).show();
+                return;
+            }
             allItems.clear();
             allItems.addAll(items);
             if (items.isEmpty()) {

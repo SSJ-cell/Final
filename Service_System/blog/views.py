@@ -100,24 +100,35 @@ def study_stats(request):
     - POST:
       1) actual_count 전달 시: 사용자가 직접 센 실제 만진 횟수 갱신 및 비교 결과 반환
       2) post_id + memo / is_false_alarm 전달 시: 특정 감지 기록에 한 줄 반성 메모 또는 [오탐] 태그 저장
+    - 예외 처리: 잘못된 JSON, 음수 actual_count, 존재하지 않는 post_id에 대해 400/404 JSON 반환
     """
     if request.method == "POST":
-        try:
-            body = json.loads(request.body.decode("utf-8")) if request.body else request.POST
-        except Exception:
+        if request.body:
+            try:
+                body = json.loads(request.body.decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                return JsonResponse({"error": "잘못된 JSON 형식입니다."}, status=400)
+        else:
             body = request.POST
 
         actual_in = body.get("actual_count")
         if actual_in is not None:
             try:
-                USER_ACTUAL_COUNTS["default"] = int(actual_in)
-            except ValueError:
-                pass
+                parsed_actual = int(actual_in)
+                if parsed_actual < 0:
+                    return JsonResponse({"error": "actual_count는 0 이상의 정수여야 합니다."}, status=400)
+                USER_ACTUAL_COUNTS["default"] = parsed_actual
+            except (ValueError, TypeError):
+                return JsonResponse({"error": "actual_count는 숫자여야 합니다."}, status=400)
 
         post_id = body.get("post_id")
-        if post_id:
-            post = get_object_or_404(Post, pk=int(post_id))
-            memo = body.get("memo", "").strip()
+        if post_id is not None:
+            try:
+                post = Post.objects.get(pk=int(post_id))
+            except (ValueError, TypeError, Post.DoesNotExist):
+                return JsonResponse({"error": f"존재하지 않는 게시물(post_id={post_id})입니다."}, status=404)
+
+            memo = str(body.get("memo", "")).strip()
             is_false = body.get("is_false_alarm")
             base_text = post.text or ""
             if is_false is True or str(is_false).lower() == "true":
@@ -132,7 +143,15 @@ def study_stats(request):
             post.save()
 
     actual_q = request.GET.get("actual_count")
-    actual_val = int(actual_q) if (actual_q and actual_q.isdigit()) else None
+    actual_val = None
+    if actual_q is not None and actual_q != "":
+        try:
+            actual_val = int(actual_q)
+            if actual_val < 0:
+                return JsonResponse({"error": "actual_count는 0 이상이어야 합니다."}, status=400)
+        except ValueError:
+            return JsonResponse({"error": "actual_count는 숫자여야 합니다."}, status=400)
+
     today_only = request.GET.get("today_only") == "1"
     stats = _compute_stats(actual_count=actual_val, today_only=today_only)
     return JsonResponse(stats)
