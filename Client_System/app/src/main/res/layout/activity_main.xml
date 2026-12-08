@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    android:background="#F8FAFC"
+    tools:context=".MainActivity">
+
+    <!-- 상단 타이틀 바 -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="#1F497D"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="공부 딴짓 기록 및 비교 앱"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+    <!-- 0. 서버 주소 입력 영역 (로컬 테스트 또는 PythonAnywhere URL 입력) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="서버: "
+            android:textColor="#334155"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/editServerUrl"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:inputType="textUri"
+            android:text="http://10.0.2.2:8001"
+            android:textSize="12sp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:background="#FFFFFF" />
+    </LinearLayout>
+
+    <!-- 1. 상단 동기화 및 오늘 필터 버튼 영역 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
+
+        <Button
+            android:id="@+id/btn_load"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:onClick="onClickDownload"
+            android:text="서버 동기화" />
+
+        <Button
+            android:id="@+id/btn_filter_today"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:onClick="onClickFilterToday"
+            android:text="오늘 기록만 보기" />
+    </LinearLayout>
+
+    <!-- 2. 교수님 피드백 반영: 실제 만진 횟수 vs 시스템 기록 횟수 직접 비교 카드 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#EFF6FF"
+        android:padding="12dp"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:id="@+id/textSummaryTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="실제 만진 횟수 vs AI 기록 횟수 비교 리포트"
+            android:textStyle="bold"
+            android:textColor="#1F497D"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/textView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="서버 동기화 버튼을 눌러 기록을 불러오세요."
+            android:textColor="#1E293B"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="내가 직접 센 횟수: "
+                android:textColor="#334155"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/editActualCount"
+                android:layout_width="70dp"
+                android:layout_height="40dp"
+                android:inputType="number"
+                android:text="5"
+                android:gravity="center"
+                android:background="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btn_compare"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:onClick="onClickCompareCount"
+                android:text="횟수 비교 계산" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/textCompareResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="기록 횟수: -회 | 실제 횟수: 5회 | 일치율: -%"
+            android:textStyle="bold"
+            android:textColor="#0F766E"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- 3. 감지된 스마트폰 사진 & 반성 메모/오탐 체크 리스트 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical" />
+
+    </LinearLayout>
+
+</LinearLayout>
